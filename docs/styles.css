@@ -19,6 +19,23 @@ body {
 
 img { max-width: 100%; display: block; }
 a { color: inherit; }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 20;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #f6f8ff;
+  color: #07101f;
+  text-decoration: none;
+  font-weight: 700;
+}
+.skip:focus { top: 12px; }
 
 #trail {
   position: fixed;
@@ -265,6 +282,33 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
 }
 .ghost:hover { background: rgba(16, 28, 54, 0.7); }
 
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: min(1180px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 28px 0 8px;
+}
+.features article {
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--panel);
+}
+.features h2 {
+  font-family: Outfit, "Avenir Next", sans-serif;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+.features p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
 .gallery {
   position: relative;
   isolation: isolate;
@@ -301,7 +345,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
   text-align: center;
 }
 
-.band, .talk, .gallery, .hero { scroll-margin-top: 84px; }
+.band, .talk, .gallery, .hero, .faq, .features { scroll-margin-top: 84px; }
 .band, .talk {
   display: grid;
   grid-template-columns: minmax(260px, 0.9fr) minmax(280px, 1.1fr);
@@ -391,6 +435,31 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
   transform: translateX(6px);
 }
 
+.faq {
+  width: min(860px, calc(100% - 56px));
+  margin: 0 auto;
+  padding: 24px 0 88px;
+}
+.faq .copy { margin-bottom: 28px; }
+.faq-list { display: grid; gap: 12px; }
+.faq details {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 18px;
+}
+.faq details p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 footer {
   padding: 28px 7vw 40px;
   border-top: 1px solid var(--line);
@@ -439,7 +508,8 @@ footer p { margin: 0 0 8px; }
 @media (max-width: 900px) {
   .nav { padding: 12px 16px; gap: 12px; }
   .nav nav { display: none; }
-  .hero, .band, .band.reverse, .talk, .gallery { grid-template-columns: 1fr; }
+  .hero, .band, .band.reverse, .talk, .gallery, .features { grid-template-columns: 1fr; }
+  .features, .faq { width: min(640px, calc(100% - 32px)); }
   .hero { min-height: auto; padding: 48px 20px 56px; }
   .gallery { padding: 20px; }
   .gallery img { height: 260px; }

@@ -3,16 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Glide — Say it. Glide does it.</title>
-  <meta name="description" content="Open-source alternative to OpenAI Skydive. Real-time voice and vision computer control on your Mac, with your own Gemini key.">
-  <link rel="icon" href="assets/icon.png?v=49">
+  <title>Glide for Mac — Open-source voice agent. Say it. Glide does it.</title>
+  <meta name="description" content="Glide is an open-source Mac voice assistant. Talk or type, and it sees the screen, then clicks, types, and opens apps. Bring your own Gemini key.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="Glide">
+  <meta name="theme-color" content="#03050c">
+  <meta name="application-name" content="Glide">
+  <link rel="canonical" href="https://swastikswarn.github.io/glide/">
+  <link rel="icon" href="assets/icon.png?v=50" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Glide">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://swastikswarn.github.io/glide/">
+  <meta property="og:title" content="Glide for Mac — Say it. Glide does it.">
+  <meta property="og:description" content="Open-source voice and vision computer control on your Mac. Bring your own Gemini key.">
+  <meta property="og:image" content="https://swastikswarn.github.io/glide/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Glide landing page with the app icon and listening bar">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Glide for Mac — Say it. Glide does it.">
+  <meta name="twitter:description" content="Open-source voice and vision computer control on your Mac. Bring your own Gemini key.">
+  <meta name="twitter:image" content="https://swastikswarn.github.io/glide/assets/og-image.png">
+  <meta name="twitter:image:alt" content="Glide landing page with the app icon and listening bar">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Glide",
+        "operatingSystem": "macOS 14+",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Voice assistant",
+        "softwareVersion": "0.5.0",
+        "description": "Open-source Mac voice agent. Talk or type, and Glide sees the screen, then clicks, types, and opens apps.",
+        "url": "https://swastikswarn.github.io/glide/",
+        "downloadUrl": "https://swastikswarn.github.io/glide/Glide.dmg",
+        "installUrl": "https://github.com/swastikswarn/glide/releases/latest",
+        "image": "https://swastikswarn.github.io/glide/assets/og-image.png",
+        "screenshot": "https://swastikswarn.github.io/glide/assets/readme-hero.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "Glide",
+          "url": "https://github.com/swastikswarn/glide"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Glide?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Glide is an open-source voice agent for Mac. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Glide is free and open source. You bring your own Gemini API key, which stays in the Mac Keychain."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Mac permissions does Glide need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Glide needs Microphone, Accessibility, and Screen Recording. After turning on Screen Recording, quit and reopen Glide."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I stop Glide while it is working?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Press Escape, or move the mouse. Option Shift Space opens the text box if you want to type instead of talking."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@350;450;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=49">
+  <link rel="stylesheet" href="styles.css?v=50">
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <canvas id="trail" aria-hidden="true"></canvas>
   <div class="pointer" id="pointer" data-mood="listening" aria-hidden="true">
     <svg class="mark" viewBox="0 0 100 100">
@@ -31,20 +127,21 @@
 
   <header class="nav">
     <a class="brand" href="#top">
-      <img src="assets/icon.png?v=49" alt="">
+      <img src="assets/icon.png?v=50" alt="Glide" width="34" height="34">
       <span>Glide</span>
     </a>
-    <nav>
+    <nav aria-label="Primary">
       <a href="#download">Download</a>
       <a href="#meet">Setup</a>
       <a href="#talk">Talk</a>
+      <a href="#faq">FAQ</a>
       <a href="https://github.com/swastikswarn/glide">GitHub</a>
     </nav>
     <a class="button" href="Glide.dmg">Download DMG</a>
   </header>
 
-  <main id="top">
-    <section class="hero">
+  <main id="main">
+    <section class="hero" id="top">
       <div class="hero-copy">
         <p class="kicker">Glide for Mac</p>
         <h1>Say it.<br>Glide does it.</h1>
@@ -56,22 +153,37 @@
         </div>
       </div>
       <div class="hero-visual">
-        <img class="hero-icon" src="assets/icon.png?v=49" alt="Glide app icon">
-        <img class="hero-hud" src="assets/hud.png?v=41" alt="Glide listening bar">
+        <img class="hero-icon" src="assets/icon.png?v=50" alt="Glide app icon" width="280" height="280">
+        <img class="hero-hud" src="assets/hud.png?v=50" alt="Glide listening bar" width="840" height="104">
       </div>
+    </section>
+
+    <section class="features reveal" aria-label="Why Glide">
+      <article>
+        <h2>Talk or type</h2>
+        <p>Say the request, or press Option Shift Space and type it.</p>
+      </article>
+      <article>
+        <h2>Sees the screen</h2>
+        <p>Glide looks at what you are talking about, then acts on it.</p>
+      </article>
+      <article>
+        <h2>Your key stays yours</h2>
+        <p>The Gemini key is stored in the Keychain on this Mac.</p>
+      </article>
     </section>
 
     <section class="gallery reveal" aria-label="Glide on a Mac">
       <figure>
-        <img src="assets/dmg.png?v=49" alt="Glide disk image with the app and Applications folder">
+        <img src="assets/dmg.png?v=50" alt="Glide disk image with the app and Applications folder" width="1400" height="880" loading="lazy">
         <figcaption>Drag Glide into Applications</figcaption>
       </figure>
       <figure>
-        <img src="assets/meet-glide.png?v=49" alt="Meet Glide window asking for a Gemini API key">
+        <img src="assets/meet-glide.png?v=50" alt="Meet Glide window asking for a Gemini API key" width="932" height="866" loading="lazy">
         <figcaption>Paste your own Gemini key</figcaption>
       </figure>
       <figure>
-        <img src="assets/permissions.png?v=49" alt="Glide permissions window for microphone, accessibility, and screen recording">
+        <img src="assets/permissions.png?v=50" alt="Glide permissions window for microphone, accessibility, and screen recording" width="932" height="1322" loading="lazy">
         <figcaption>Allow the three Mac permissions</figcaption>
       </figure>
     </section>
@@ -83,7 +195,7 @@
         <p>Open the disk image and drag Glide into Applications. Then launch it from there.</p>
         <a class="button" href="Glide.dmg">Download Glide.dmg</a>
       </div>
-      <img class="shot wide" id="dmg-shot" src="assets/dmg.png?v=49" alt="The Glide installer window">
+      <img class="shot wide" id="dmg-shot" src="assets/dmg.png?v=50" alt="The Glide installer window" width="1400" height="880" loading="lazy">
     </section>
 
     <section class="band reverse reveal" id="meet">
@@ -92,7 +204,7 @@
         <h2>Open Meet Glide.</h2>
         <p>The first window asks for your own Gemini API key. Paste it and press Continue. The key stays in your Keychain.</p>
       </div>
-      <img class="shot" id="meet-shot" src="assets/meet-glide.png?v=49" alt="Meet Glide setup window">
+      <img class="shot" id="meet-shot" src="assets/meet-glide.png?v=50" alt="Meet Glide setup window" width="932" height="866" loading="lazy">
     </section>
 
     <section class="band reveal" id="key">
@@ -107,7 +219,7 @@
           <li><b>3</b><div><strong>Paste it into Glide</strong><span>Press Continue. If it is rejected, make a new key.</span></div></li>
         </ol>
       </div>
-      <img class="shot" src="assets/meet-glide.png?v=49" alt="Paste the Gemini key into Meet Glide">
+      <img class="shot" src="assets/meet-glide.png?v=50" alt="Paste the Gemini key into Meet Glide" width="932" height="866" loading="lazy">
     </section>
 
     <section class="band reverse reveal" id="allow">
@@ -116,7 +228,7 @@
         <h2>Allow three permissions.</h2>
         <p>Each Allow button opens the matching macOS privacy setting. Screen Recording needs a relaunch after you turn it on. If a switch is already on but Glide still cannot use it, repair the stuck permissions and allow them again.</p>
       </div>
-      <img class="shot" id="perm-shot" src="assets/permissions.png?v=49" alt="Glide asking for Microphone, Accessibility, and Screen Recording">
+      <img class="shot" id="perm-shot" src="assets/permissions.png?v=50" alt="Glide asking for Microphone, Accessibility, and Screen Recording" width="932" height="1322" loading="lazy">
     </section>
 
     <section class="talk reveal" id="talk">
@@ -126,7 +238,7 @@
         <p>When the bar says Listening, say what you want. Escape stops the task. The menu bar icon opens your key, voice, and wake word.</p>
       </div>
       <div class="talk-panel">
-        <img id="talk-hud" src="assets/hud.png?v=41" alt="Glide bar showing Listening">
+        <img id="talk-hud" src="assets/hud.png?v=50" alt="Glide bar showing Listening" width="840" height="104" loading="lazy">
         <ul>
           <li>“Open Safari.”</li>
           <li>“What is on my screen?”</li>
@@ -134,12 +246,37 @@
         </ul>
       </div>
     </section>
+
+    <section class="faq reveal" id="faq">
+      <div class="copy">
+        <p class="step">FAQ</p>
+        <h2>Questions, answered.</h2>
+      </div>
+      <div class="faq-list">
+        <details open>
+          <summary>What is Glide?</summary>
+          <p>Glide is an open-source voice agent for Mac. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps.</p>
+        </details>
+        <details>
+          <summary>Do I need a subscription?</summary>
+          <p>No. Glide is free and open source. You bring your own Gemini API key, and it stays in the Mac Keychain.</p>
+        </details>
+        <details>
+          <summary>Which permissions does Glide need?</summary>
+          <p>Microphone, Accessibility, and Screen Recording. After you turn on Screen Recording, quit and reopen Glide.</p>
+        </details>
+        <details>
+          <summary>How do I stop a task?</summary>
+          <p>Press Escape, or move the mouse. Option Shift Space opens the text box if you want to type instead of talking.</p>
+        </details>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <p>Glide for Mac. Bring your own Gemini API key. <a href="https://github.com/swastikswarn/glide">Source on GitHub</a>.</p>
+    <p>Glide for Mac. Bring your own Gemini API key. <a href="https://github.com/swastikswarn/glide">Source on GitHub</a> · <a href="https://github.com/swastikswarn/glide/releases/latest">Latest release</a></p>
     <p class="credit">Space photographs: Orion Nebula and Pillars of Creation, NASA, ESA, and the Hubble Heritage Team.</p>
   </footer>
-  <script src="glide.js?v=49"></script>
+  <script src="glide.js?v=50"></script>
 </body>
 </html>
