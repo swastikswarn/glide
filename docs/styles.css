@@ -17,7 +17,7 @@ body {
   overflow-x: hidden;
 }
 
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 a:focus-visible, button:focus-visible, summary:focus-visible {
   outline: 2px solid var(--cyan);
@@ -255,6 +255,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
 }
 .hero-hud {
   width: min(460px, 86vw);
+  height: auto;
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.5));
   animation: float 5.5s ease-in-out infinite 0.4s, glow 2.8s ease-in-out infinite;
 }
@@ -314,6 +315,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
   isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  align-items: start;
   gap: 22px;
   padding: 28px 7vw 10px;
   overflow: hidden;
@@ -337,7 +339,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
   border-color: rgba(158, 196, 255, 0.4);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
-.gallery img { width: 100%; height: 380px; object-fit: contain; }
+.gallery img { width: 100%; height: auto; object-fit: contain; }
 .gallery figcaption {
   margin-top: 12px;
   color: var(--muted);
@@ -360,6 +362,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
 .copy p { max-width: 36ch; }
 .shot {
   width: 100%;
+  height: auto;
   filter: drop-shadow(0 28px 50px rgba(0, 0, 0, 0.45));
   transition: transform 0.45s ease;
 }
@@ -419,6 +422,7 @@ h2 { font-size: clamp(40px, 5vw, 68px); }
 }
 .talk-panel img {
   width: min(100%, 520px);
+  height: auto;
   margin: 0 auto;
   transition: transform 0.45s ease;
 }
@@ -512,7 +516,7 @@ footer p { margin: 0 0 8px; }
   .features, .faq { width: min(640px, calc(100% - 32px)); }
   .hero { min-height: auto; padding: 48px 20px 56px; }
   .gallery { padding: 20px; }
-  .gallery img { height: 260px; }
+  .gallery img { height: auto; }
   .band, .talk { width: min(640px, calc(100% - 32px)); padding: 56px 0; }
   .talk { width: 100%; padding: 56px 20px; }
   .band.reverse .copy { order: 0; }
