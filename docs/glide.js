@@ -42,7 +42,7 @@ function waypoints() {
     : { x: innerWidth * 0.58, y: innerHeight * 0.62 };
   return [
     { ...hero, at: 0, mood: "listening", say: "Say it. Glide does it." },
-    { ...anchor("dmg-shot"), at: document.getElementById("download").offsetTop, mood: "working", say: "Drag Glide into Applications" },
+    { ...anchor("dmg-shot"), at: document.getElementById("download").offsetTop, mood: "working", say: "Install Glide on Mac or Windows" },
     { ...anchor("meet-shot"), at: document.getElementById("meet").offsetTop, mood: "working", say: "Paste your Gemini key" },
     { ...anchor("studio"), at: document.getElementById("key").offsetTop, mood: "working", say: "Create a Gemini key" },
     { ...anchor("perm-shot"), at: document.getElementById("allow").offsetTop, mood: "working", say: "Allow the three permissions" },

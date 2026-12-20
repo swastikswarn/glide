@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Glide for Mac — Open-source voice agent. Say it. Glide does it.</title>
-  <meta name="description" content="Glide is an open-source Mac voice assistant. Talk or type, and it sees the screen, then clicks, types, and opens apps. Bring your own Gemini key.">
+  <title>Glide for Mac and Windows — Open-source voice agent and Skydive alternative</title>
+  <meta name="description" content="Glide is a working open-source voice agent for Mac and Windows, and an open-source alternative to OpenAI Skydive. Talk or type, and it sees the screen, then clicks, types, and opens apps. Bring your own Gemini key.">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Glide">
   <meta name="theme-color" content="#03050c">
@@ -19,16 +19,16 @@
   <meta property="og:site_name" content="Glide">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://swastikswarn.github.io/glide/">
-  <meta property="og:title" content="Glide for Mac — Say it. Glide does it.">
-  <meta property="og:description" content="Open-source voice and vision computer control on your Mac. Bring your own Gemini key.">
+  <meta property="og:title" content="Glide for Mac and Windows — Say it. Glide does it.">
+  <meta property="og:description" content="Open-source voice and vision computer control on Mac and Windows. An open-source alternative to OpenAI Skydive. Bring your own Gemini key.">
   <meta property="og:image" content="https://swastikswarn.github.io/glide/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Glide landing page with the app icon and listening bar">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Glide for Mac — Say it. Glide does it.">
-  <meta name="twitter:description" content="Open-source voice and vision computer control on your Mac. Bring your own Gemini key.">
+  <meta name="twitter:title" content="Glide for Mac and Windows — Say it. Glide does it.">
+  <meta name="twitter:description" content="Open-source voice and vision computer control on Mac and Windows. An open-source alternative to OpenAI Skydive. Bring your own Gemini key.">
   <meta name="twitter:image" content="https://swastikswarn.github.io/glide/assets/og-image.png">
   <meta name="twitter:image:alt" content="Glide landing page with the app icon and listening bar">
 
@@ -39,13 +39,16 @@
       {
         "@type": "SoftwareApplication",
         "name": "Glide",
-        "operatingSystem": "macOS 14+",
+        "operatingSystem": "macOS 14+, Windows 10+",
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Voice assistant",
-        "softwareVersion": "0.5.0",
-        "description": "Open-source Mac voice agent. Talk or type, and Glide sees the screen, then clicks, types, and opens apps.",
+        "softwareVersion": "0.6.0",
+        "description": "Working open-source voice agent for Mac and Windows. An open-source alternative to OpenAI Skydive. Talk or type, and Glide sees the screen, then clicks, types, and opens apps.",
         "url": "https://swastikswarn.github.io/glide/",
-        "downloadUrl": "https://swastikswarn.github.io/glide/Glide.dmg",
+        "downloadUrl": [
+          "https://github.com/swastikswarn/glide/releases/latest/download/Glide.dmg",
+          "https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe"
+        ],
         "installUrl": "https://github.com/swastikswarn/glide/releases/latest",
         "image": "https://swastikswarn.github.io/glide/assets/og-image.png",
         "screenshot": "https://swastikswarn.github.io/glide/assets/readme-hero.png",
@@ -68,7 +71,7 @@
             "name": "What is Glide?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Glide is an open-source voice agent for Mac. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps."
+              "text": "Glide is a working open-source voice agent for Mac and Windows, and an open-source alternative to OpenAI Skydive. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps."
             }
           },
           {
@@ -76,15 +79,23 @@
             "name": "Do I need a subscription?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Glide is free and open source. You bring your own Gemini API key, which stays in the Mac Keychain."
+              "text": "No. Glide is free and open source. You bring your own Gemini API key. On a Mac it stays in the Keychain. On Windows it stays on the PC for the current user."
             }
           },
           {
             "@type": "Question",
-            "name": "Which Mac permissions does Glide need?",
+            "name": "Does Glide work on Windows?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Glide needs Microphone, Accessibility, and Screen Recording. After turning on Screen Recording, quit and reopen Glide."
+              "text": "Yes. The Windows release is published and working. Download GlideSetup.exe, run the installer package, and Glide is installed in Program Files."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which permissions does Glide need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On a Mac, Glide needs Microphone, Accessibility, and Screen Recording. After turning on Screen Recording, quit and reopen Glide. On Windows, allow the microphone."
             }
           },
           {
@@ -92,7 +103,7 @@
             "name": "How do I stop Glide while it is working?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Press Escape, or move the mouse. Option Shift Space opens the text box if you want to type instead of talking."
+              "text": "Press Escape. On a Mac, moving the mouse also stops the task. Option Shift Space on a Mac, or Control Shift Space on Windows, opens the text box."
             }
           }
         ]
@@ -137,18 +148,19 @@
       <a href="#faq">FAQ</a>
       <a href="https://github.com/swastikswarn/glide">GitHub</a>
     </nav>
-    <a class="button" href="Glide.dmg">Download DMG</a>
+    <a class="button" href="https://github.com/swastikswarn/glide/releases/latest">Download</a>
   </header>
 
   <main id="main">
     <section class="hero" id="top">
       <div class="hero-copy">
-        <p class="kicker">Glide for Mac</p>
+        <p class="kicker">Glide for Mac and Windows</p>
         <h1>Say it.<br>Glide does it.</h1>
         <p class="hook">Open-source alternative to OpenAI Skydive.</p>
-        <p class="lead">Real-time voice and vision computer control on your Mac. Bring your own Gemini key. No ChatGPT Pro subscription.</p>
+        <p class="lead">Real-time voice and vision computer control on Mac and Windows. Bring your own Gemini key. No ChatGPT Pro subscription. The Windows release is available and working.</p>
         <div class="hero-actions">
-          <a class="button" href="Glide.dmg">Download Glide.dmg</a>
+          <a class="button" href="https://github.com/swastikswarn/glide/releases/latest/download/Glide.dmg">Download for Mac</a>
+          <a class="button" href="https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe">Download for Windows</a>
           <a class="ghost" href="#download">See the setup</a>
         </div>
       </div>
@@ -161,7 +173,7 @@
     <section class="features reveal" aria-label="Why Glide">
       <article>
         <h2>Talk or type</h2>
-        <p>Say the request, or press Option Shift Space and type it.</p>
+        <p>Say the request, or type it. On a Mac press Option Shift Space. On Windows press Control Shift Space.</p>
       </article>
       <article>
         <h2>Sees the screen</h2>
@@ -169,11 +181,11 @@
       </article>
       <article>
         <h2>Your key stays yours</h2>
-        <p>The Gemini key is stored in the Keychain on this Mac.</p>
+        <p>The Gemini key stays on your computer: Keychain on a Mac, and protected for your Windows user on a PC.</p>
       </article>
     </section>
 
-    <section class="gallery reveal" aria-label="Glide on a Mac">
+    <section class="gallery reveal" aria-label="Glide setup on Mac and Windows">
       <figure>
         <img src="assets/dmg.png?v=50" alt="Glide disk image with the app and Applications folder" width="1400" height="880" loading="lazy">
         <figcaption>Drag Glide into Applications</figcaption>
@@ -192,8 +204,11 @@
       <div class="copy">
         <p class="step">Step 1</p>
         <h2>Download Glide.</h2>
-        <p>Open the disk image and drag Glide into Applications. Then launch it from there.</p>
-        <a class="button" href="Glide.dmg">Download Glide.dmg</a>
+        <p>On a Mac, open the disk image and drag Glide into Applications. On Windows, run GlideSetup.exe. That installer package puts Glide in Program Files. The Windows release is available and working.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://github.com/swastikswarn/glide/releases/latest/download/Glide.dmg">Download Glide.dmg</a>
+          <a class="button" href="https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe">Download GlideSetup.exe</a>
+        </div>
       </div>
       <img class="shot wide" id="dmg-shot" src="assets/dmg.png?v=50" alt="The Glide installer window" width="1400" height="880" loading="lazy">
     </section>
@@ -202,7 +217,7 @@
       <div class="copy">
         <p class="step">Step 2</p>
         <h2>Open Meet Glide.</h2>
-        <p>The first window asks for your own Gemini API key. Paste it and press Continue. The key stays in your Keychain.</p>
+        <p>The first window asks for your own Gemini API key. Paste it and press Continue. The key stays on this computer.</p>
       </div>
       <img class="shot" id="meet-shot" src="assets/meet-glide.png?v=50" alt="Meet Glide setup window" width="932" height="866" loading="lazy">
     </section>
@@ -211,7 +226,7 @@
       <div class="copy">
         <p class="step">Step 3</p>
         <h2>Create your key.</h2>
-        <p>The key belongs to you. Glide uses it to reach Gemini, and stores it only in the Keychain.</p>
+        <p>The key belongs to you. Glide uses it to reach Gemini, and stores it only on this computer.</p>
         <a class="button" id="studio" href="https://aistudio.google.com/apikey">Create a Gemini key</a>
         <ol class="keys">
           <li><b>1</b><div><strong>Open AI Studio</strong><span>Sign in and create an API key.</span></div></li>
@@ -225,8 +240,8 @@
     <section class="band reverse reveal" id="allow">
       <div class="copy">
         <p class="step">Step 4</p>
-        <h2>Allow three permissions.</h2>
-        <p>Each Allow button opens the matching macOS privacy setting. Screen Recording needs a relaunch after you turn it on. If a switch is already on but Glide still cannot use it, repair the stuck permissions and allow them again.</p>
+        <h2>Allow the permissions.</h2>
+        <p>On a Mac, each Allow button opens the matching privacy setting. Screen Recording needs a relaunch after you turn it on. On Windows, allow the microphone if Windows asks.</p>
       </div>
       <img class="shot" id="perm-shot" src="assets/permissions.png?v=50" alt="Glide asking for Microphone, Accessibility, and Screen Recording" width="932" height="1322" loading="lazy">
     </section>
@@ -235,14 +250,14 @@
       <div class="copy">
         <p class="step">Step 5</p>
         <h2>Start talking.</h2>
-        <p>When the bar says Listening, say what you want. Escape stops the task. The menu bar icon opens your key, voice, and wake word.</p>
+        <p>When the bar says Listening, say what you want. Escape stops the task. On a Mac the menu bar icon opens settings. On Windows the tray icon does the same.</p>
       </div>
       <div class="talk-panel">
         <img id="talk-hud" src="assets/hud.png?v=50" alt="Glide bar showing Listening" width="840" height="104" loading="lazy">
         <ul>
-          <li>“Open Safari.”</li>
+          <li>“Open Safari.” or “Open Chrome.”</li>
           <li>“What is on my screen?”</li>
-          <li>Option Shift Space to type instead.</li>
+          <li>Option Shift Space on a Mac, or Control Shift Space on Windows, to type instead.</li>
         </ul>
       </div>
     </section>
@@ -255,26 +270,30 @@
       <div class="faq-list">
         <details open>
           <summary>What is Glide?</summary>
-          <p>Glide is an open-source voice agent for Mac. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps.</p>
+          <p>Glide is a working open-source voice agent for Mac and Windows, and an open-source alternative to OpenAI Skydive. You talk or type a request, and Glide sees the screen, then clicks, types, scrolls, and opens apps.</p>
         </details>
         <details>
           <summary>Do I need a subscription?</summary>
-          <p>No. Glide is free and open source. You bring your own Gemini API key, and it stays in the Mac Keychain.</p>
+          <p>No. Glide is free and open source. You bring your own Gemini API key, and it stays on your computer.</p>
+        </details>
+        <details>
+          <summary>Does Glide work on Windows?</summary>
+          <p>Yes. The Windows release is published and working. Download GlideSetup.exe and run the installer package. It puts Glide in Program Files.</p>
         </details>
         <details>
           <summary>Which permissions does Glide need?</summary>
-          <p>Microphone, Accessibility, and Screen Recording. After you turn on Screen Recording, quit and reopen Glide.</p>
+          <p>On a Mac: Microphone, Accessibility, and Screen Recording. After you turn on Screen Recording, quit and reopen Glide. On Windows, allow the microphone.</p>
         </details>
         <details>
           <summary>How do I stop a task?</summary>
-          <p>Press Escape, or move the mouse. Option Shift Space opens the text box if you want to type instead of talking.</p>
+          <p>Press Escape. On a Mac, moving the mouse also stops it. Use Option Shift Space on a Mac, or Control Shift Space on Windows, to type instead of talking.</p>
         </details>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Glide for Mac. Bring your own Gemini API key. <a href="https://github.com/swastikswarn/glide">Source on GitHub</a> · <a href="https://github.com/swastikswarn/glide/releases/latest">Latest release</a></p>
+    <p>Glide for Mac and Windows. Bring your own Gemini API key. <a href="https://github.com/swastikswarn/glide">Source on GitHub</a> · <a href="https://github.com/swastikswarn/glide/releases/latest">Latest release</a></p>
     <p class="credit">Space photographs: Orion Nebula and Pillars of Creation, NASA, ESA, and the Hubble Heritage Team.</p>
   </footer>
   <script src="glide.js?v=51"></script>

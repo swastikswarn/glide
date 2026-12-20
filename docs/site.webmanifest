@@ -1,7 +1,7 @@
 {
   "name": "Glide",
   "short_name": "Glide",
-  "description": "Open-source voice agent for Mac. Say it. Glide does it.",
+  "description": "Open-source voice agent for Mac and Windows. Say it. Glide does it.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#03050c",

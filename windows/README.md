@@ -6,7 +6,7 @@ Glide listens, looks at the screen, and clicks, types, and opens apps with your 
 
 ## Install
 
-Run `GlideSetup.exe`. That file is the installer package. It installs Glide into `C:\Program Files\Glide` and adds a Start menu shortcut.
+Download [GlideSetup.exe](https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe) from the latest release. That file is the installer package. It installs Glide into `C:\Program Files\Glide` and adds a Start menu shortcut. The Windows release is published and working.
 
 To remove Glide later, use **Uninstall Glide** in the Start menu, or Windows Settings > Apps.
 

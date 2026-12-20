@@ -11,7 +11,7 @@
     <ApplicationIcon>..\Glide.Windows\Assets\glide.ico</ApplicationIcon>
     <AssemblyName>GlideSetup</AssemblyName>
     <RootNamespace>Glide.Setup</RootNamespace>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
     <Product>Glide Setup</Product>
     <AssemblyTitle>Glide installer package</AssemblyTitle>
     <Description>Glide installer package for Windows</Description>

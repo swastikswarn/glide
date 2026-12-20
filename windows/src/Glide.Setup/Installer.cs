@@ -9,7 +9,7 @@ namespace Glide.Setup;
 static class Installer
 {
     public const string AppName = "Glide";
-    public const string Version = "0.5.0";
+    public const string Version = "0.6.0";
     public static string InstallDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), AppName);
     public static string StartMenuDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartMenu), "Programs", AppName);
     public static string DesktopShortcut => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "Glide.lnk");
