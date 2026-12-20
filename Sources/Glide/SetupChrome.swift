@@ -144,7 +144,7 @@ struct APIKeyForm: View {
     private var trimmed: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        SetupPage(title: "Meet Glide", subtitle: "Talk to your Mac and it does the work.\nConnect your Gemini API key to begin.") {
+        SetupPage(title: "Meet Glide", subtitle: "Talk to your computer and it does the work.\nConnect your Gemini API key to begin.") {
             VStack(spacing: 12) {
                 HStack(spacing: 9) {
                     Image(systemName: "key.fill").foregroundStyle(.secondary)

@@ -1,8 +1,8 @@
 # Glide for Windows
 
-This is the Windows build of Glide.
+This is the Windows build of Glide, the best open-source alternative to Skydive for Mac and Windows.
 
-Glide listens, looks at the screen, and clicks, types, and opens apps with your own Gemini key.
+Glide listens, looks at the screen, and clicks, types, and opens apps with your own Gemini key. The same Glide app is available for Mac and Windows.
 
 ## Install
 

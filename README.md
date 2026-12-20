@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/readme-hero.png" alt="Glide landing page: Say it. Glide does it.">
+  <img src="docs/assets/readme-hero.png" alt="Glide for Mac and Windows: the best open-source alternative to Skydive">
 </p>
 
 <p align="center">
@@ -10,19 +10,20 @@
 
 <p align="center">
   <strong>Say it. Glide does it.</strong><br>
-  An open-source voice agent for Mac and Windows.
+  The best open-source alternative to Skydive, for Mac and Windows.
 </p>
 
 <p align="center">
   <a href="https://swastikswarn.github.io/glide/"><img src="https://img.shields.io/badge/Landing%20page-0b1224?style=for-the-badge" alt="Landing page"></a>
-  <a href="https://github.com/swastikswarn/glide/releases/latest/download/Glide.dmg"><img src="https://img.shields.io/badge/Download-Glide.dmg-3d8fff?style=for-the-badge" alt="Download Glide.dmg"></a>
-  <a href="https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe"><img src="https://img.shields.io/badge/Download-GlideSetup.exe-7d5cff?style=for-the-badge" alt="Download GlideSetup.exe"></a>
+  <a href="https://github.com/swastikswarn/glide/releases/latest/download/Glide.dmg"><img src="https://img.shields.io/badge/Download-Mac-3d8fff?style=for-the-badge" alt="Download Glide for Mac"></a>
+  <a href="https://github.com/swastikswarn/glide/releases/latest/download/GlideSetup.exe"><img src="https://img.shields.io/badge/Download-Windows-7d5cff?style=for-the-badge" alt="Download Glide for Windows"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-111827?style=for-the-badge" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/Mac%20%2B%20Windows-111827?style=for-the-badge" alt="Mac and Windows">
 </p>
 
-Glide is a working open-source voice agent for macOS and Windows, and an open-source alternative to OpenAI Skydive. It listens, looks at the screen, and carries out the request. It can open apps, click, type, scroll, and use shortcuts. You bring your own Gemini API key. There is no Glide subscription.
+Glide is the best open-source alternative to Skydive. It is a working voice agent for Mac and Windows. Talk or type, and Glide looks at the screen, then clicks, types, scrolls, and opens apps. You bring your own Gemini API key. There is no Glide subscription.
 
-The Windows release is available and working. Download `GlideSetup.exe` from the latest GitHub release. The installer package puts Glide in `C:\Program Files\Glide`.
+Download Glide for Mac as `Glide.dmg`, or for Windows as `GlideSetup.exe`. The Windows installer puts Glide in `C:\Program Files\Glide`.
 
 <p align="center">
   <img src="docs/assets/hud.png" width="420" alt="Glide listening bar">
@@ -81,7 +82,7 @@ The Windows release is published, working, and ready to use. To remove it later,
     </td>
     <td align="center" width="50%">
       <img src="docs/assets/permissions.png" alt="Glide permissions window" width="360"><br>
-      <sub>Allow the Mac permissions</sub>
+      <sub>Allow permissions on Mac and Windows</sub>
     </td>
   </tr>
 </table>
@@ -146,10 +147,10 @@ That writes `windows\GlideSetup.exe`, the Windows installer package.
 | --- | --- |
 | `Sources/Glide/` | The Mac app |
 | `windows/` | The Windows app and installer |
+| `docs/` | Landing page for Mac and Windows |
 | `Tests/` | Mac unit tests |
 | `windows/tests/` | Windows unit tests |
 | `scripts/` | Mac build, icon, and notarization scripts |
-| `docs/` | Landing page and download image |
 
 Preview the landing page locally:
 
