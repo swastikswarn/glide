@@ -49,6 +49,16 @@ While Glide is working, a pointer follows the action. Press Esc, or move the mou
 
 The disk image is signed and notarized.
 
+## Windows
+
+The Windows app lives in [`windows/`](windows/). Clone this repo on a Windows PC, install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), then run:
+
+```powershell
+dotnet publish windows\src\Glide.Windows\Glide.Windows.csproj -c Release -r win-x64 --self-contained true -o windows\dist
+```
+
+Open `windows\dist\Glide.exe`. Keep the whole `dist` folder together.
+
 <p align="center">
   <img src="docs/assets/dmg.png" alt="Glide disk image with the app and Applications folder" width="720">
 </p>
