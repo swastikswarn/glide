@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glide — Say it. Glide does it.</title>
+  <meta name="description" content="Open-source alternative to OpenAI Skydive. Real-time voice and vision computer control on your Mac, with your own Gemini key.">
+  <link rel="icon" href="assets/icon.png?v=49">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,680&family=Outfit:wght@350;450;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=49">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <canvas id="trail" aria-hidden="true"></canvas>
+  <div class="pointer" id="pointer" data-mood="listening" aria-hidden="true">
+    <svg class="mark" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="markFill" x1="0" y1="0" x2="1" y2="1">
+          <stop class="stop-a" offset="0" stop-color="#4dd6ff"/>
+          <stop class="stop-b" offset="1" stop-color="#3d8fff"/>
+        </linearGradient>
+      </defs>
+      <path d="M 18.50 50.00 L 7.55 20.39 A 10.00 10.00 0 0 1 20.39 7.55 L 76.23 28.21 A 9.00 9.00 0 0 1 76.01 45.17 L 56.26 51.89 A 7.00 7.00 0 0 0 51.89 56.26 L 45.17 76.01 A 9.00 9.00 0 0 1 28.21 76.23 Z"/>
+    </svg>
+    <span class="meter"><i></i><i></i><i></i><i></i></span>
+    <span class="spinner"></span>
+  </div>
+  <div class="caption" id="caption" aria-hidden="true">Listening</div>
+
+  <header class="nav">
+    <a class="brand" href="#top">
+      <img src="assets/icon.png?v=49" alt="">
+      <span>Glide</span>
+    </a>
+    <nav>
+      <a href="#download">Download</a>
+      <a href="#meet">Setup</a>
+      <a href="#talk">Talk</a>
+      <a href="https://github.com/swastikswarn/glide">GitHub</a>
+    </nav>
+    <a class="button" href="Glide.dmg">Download DMG</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Glide for Mac</p>
+        <h1>Say it.<br>Glide does it.</h1>
+        <p class="hook">Open-source alternative to OpenAI Skydive.</p>
+        <p class="lead">Real-time voice and vision computer control on your Mac. Bring your own Gemini key. No ChatGPT Pro subscription.</p>
+        <div class="hero-actions">
+          <a class="button" href="Glide.dmg">Download Glide.dmg</a>
+          <a class="ghost" href="#download">See the setup</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img class="hero-icon" src="assets/icon.png?v=49" alt="Glide app icon">
+        <img class="hero-hud" src="assets/hud.png?v=41" alt="Glide listening bar">
+      </div>
+    </section>
+
+    <section class="gallery reveal" aria-label="Glide on a Mac">
+      <figure>
+        <img src="assets/dmg.png?v=49" alt="Glide disk image with the app and Applications folder">
+        <figcaption>Drag Glide into Applications</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/meet-glide.png?v=49" alt="Meet Glide window asking for a Gemini API key">
+        <figcaption>Paste your own Gemini key</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/permissions.png?v=49" alt="Glide permissions window for microphone, accessibility, and screen recording">
+        <figcaption>Allow the three Mac permissions</figcaption>
+      </figure>
+    </section>
+
+    <section class="band reveal" id="download">
+      <div class="copy">
+        <p class="step">Step 1</p>
+        <h2>Download Glide.</h2>
+        <p>Open the disk image and drag Glide into Applications. Then launch it from there.</p>
+        <a class="button" href="Glide.dmg">Download Glide.dmg</a>
+      </div>
+      <img class="shot wide" id="dmg-shot" src="assets/dmg.png?v=49" alt="The Glide installer window">
+    </section>
+
+    <section class="band reverse reveal" id="meet">
+      <div class="copy">
+        <p class="step">Step 2</p>
+        <h2>Open Meet Glide.</h2>
+        <p>The first window asks for your own Gemini API key. Paste it and press Continue. The key stays in your Keychain.</p>
+      </div>
+      <img class="shot" id="meet-shot" src="assets/meet-glide.png?v=49" alt="Meet Glide setup window">
+    </section>
+
+    <section class="band reveal" id="key">
+      <div class="copy">
+        <p class="step">Step 3</p>
+        <h2>Create your key.</h2>
+        <p>The key belongs to you. Glide uses it to reach Gemini, and stores it only in the Keychain.</p>
+        <a class="button" id="studio" href="https://aistudio.google.com/apikey">Create a Gemini key</a>
+        <ol class="keys">
+          <li><b>1</b><div><strong>Open AI Studio</strong><span>Sign in and create an API key.</span></div></li>
+          <li><b>2</b><div><strong>Copy the key</strong><span>Keep it private. Do not paste it into a chat.</span></div></li>
+          <li><b>3</b><div><strong>Paste it into Glide</strong><span>Press Continue. If it is rejected, make a new key.</span></div></li>
+        </ol>
+      </div>
+      <img class="shot" src="assets/meet-glide.png?v=49" alt="Paste the Gemini key into Meet Glide">
+    </section>
+
+    <section class="band reverse reveal" id="allow">
+      <div class="copy">
+        <p class="step">Step 4</p>
+        <h2>Allow three permissions.</h2>
+        <p>Each Allow button opens the matching macOS privacy setting. Screen Recording needs a relaunch after you turn it on. If a switch is already on but Glide still cannot use it, repair the stuck permissions and allow them again.</p>
+      </div>
+      <img class="shot" id="perm-shot" src="assets/permissions.png?v=49" alt="Glide asking for Microphone, Accessibility, and Screen Recording">
+    </section>
+
+    <section class="talk reveal" id="talk">
+      <div class="copy">
+        <p class="step">Step 5</p>
+        <h2>Start talking.</h2>
+        <p>When the bar says Listening, say what you want. Escape stops the task. The menu bar icon opens your key, voice, and wake word.</p>
+      </div>
+      <div class="talk-panel">
+        <img id="talk-hud" src="assets/hud.png?v=41" alt="Glide bar showing Listening">
+        <ul>
+          <li>“Open Safari.”</li>
+          <li>“What is on my screen?”</li>
+          <li>Option Shift Space to type instead.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Glide for Mac. Bring your own Gemini API key. <a href="https://github.com/swastikswarn/glide">Source on GitHub</a>.</p>
+    <p class="credit">Space photographs: Orion Nebula and Pillars of Creation, NASA, ESA, and the Hubble Heritage Team.</p>
+  </footer>
+  <script src="glide.js?v=49"></script>
+</body>
+</html>
