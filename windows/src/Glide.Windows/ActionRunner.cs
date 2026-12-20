@@ -85,12 +85,25 @@ sealed class ActionRunner
             case "navigate": return (Driver.OpenUrl(Text(call, "url")), false);
             case "go_back": Driver.Hotkey("alt+left"); break;
             case "go_forward": Driver.Hotkey("alt+right"); break;
-            case "highlight": break;
+            case "highlight":
+                Highlight(call);
+                break;
             case "end_call": return ("ended", true);
             default: throw new InvalidOperationException("There is no tool called " + call.Name);
         }
         await Task.Delay(350);
         return ("done", false);
+    }
+
+    void Highlight(ModelCall call)
+    {
+        var x = Number(call, "x") ?? 0;
+        var y = Number(call, "y") ?? 0;
+        var width = Number(call, "width") ?? 80;
+        var height = Number(call, "height") ?? 40;
+        var origin = ScreenGrabber.Point(x, y, Bounds);
+        var corner = ScreenGrabber.Point(x + width, y + height, Bounds);
+        CursorOverlay.Current?.Highlight(Rectangle.FromLTRB(origin.X, origin.Y, Math.Max(origin.X + 24, corner.X), Math.Max(origin.Y + 18, corner.Y)), Text(call, "label"));
     }
 
     void Click(ModelCall call, MouseButtons button, int count) => Driver.Click(Point(call), button, count);

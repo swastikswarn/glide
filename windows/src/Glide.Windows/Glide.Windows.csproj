@@ -16,8 +16,10 @@
     <Description>Glide voice agent for Windows</Description>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Glide.Windows.Tests" />
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="System.Speech" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\glide.ico" CopyToOutputDirectory="PreserveNewest" />

@@ -1,6 +1,5 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 
 namespace Glide.Windows;
 
@@ -37,22 +36,32 @@ sealed class HudForm : LayeredForm
 
     public void SetStatus(string text, bool isLive, bool micEnabled, bool callActive)
     {
-        status = text;
+        status = string.IsNullOrWhiteSpace(text) ? "Listening" : text.Trim();
         live = isLive;
         micOn = micEnabled;
         onCall = callActive;
-        Render();
+        Place();
     }
 
     public void Place()
     {
         scale = Math.Max(1f, DeviceDpi / 96f);
-        Width = (int)Math.Round(432 * scale);
+        var label = DisplayLabel();
+        using var font = new Font("Segoe UI Semibold", 13f * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        var textWidth = TextRenderer.MeasureText(label, font).Width;
+        var width = Math.Clamp(168 + textWidth, 420, 560);
+        Width = (int)Math.Round(width * scale);
         Height = (int)Math.Round(64 * scale);
         var screen = Screen.FromPoint(Cursor.Position).WorkingArea;
         Left = screen.Left + (screen.Width - Width) / 2;
         Top = screen.Top + (int)Math.Round(10 * scale);
         Render();
+    }
+
+    string DisplayLabel()
+    {
+        if (status.Length <= 42) return status;
+        return status[..41] + "…";
     }
 
     public void YieldIfHit(Point screenPoint)
@@ -134,13 +143,13 @@ sealed class HudForm : LayeredForm
     {
         var size = 32 * scale;
         var top = (Height - size) / 2f;
-        var right = Width - 16 * scale;
+        var right = Width - 18 * scale;
         if (index == 2)
         {
-            var width = 62 * scale;
+            var width = 64 * scale;
             return new RectangleF(right - width, top, width, size);
         }
-        var x = right - 62 * scale - 10 * scale - size - (1 - index) * (size + 8 * scale);
+        var x = right - 64 * scale - 10 * scale - size - (1 - index) * (size + 8 * scale);
         return new RectangleF(x, top, size, size);
     }
 
@@ -150,66 +159,55 @@ sealed class HudForm : LayeredForm
         using var bitmap = new Bitmap(Width, Height, PixelFormat.Format32bppPArgb);
         using var g = Graphics.FromImage(bitmap);
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
         g.Clear(Color.Transparent);
 
-        var pill = new RectangleF(4 * scale, 6 * scale, Width - 8 * scale, Height - 12 * scale);
+        var pill = new RectangleF(6 * scale, 6 * scale, Width - 12 * scale, Height - 12 * scale);
         using (var path = Look.Capsule(pill))
-        using (var fill = new SolidBrush(Color.FromArgb(214, 8, 8, 12)))
-        using (var stroke = new Pen(Color.FromArgb(48, 255, 255, 255), 1f))
+        using (var fill = new SolidBrush(Color.FromArgb(220, 12, 12, 16)))
+        using (var stroke = new Pen(Color.FromArgb(48, 255, 255, 255), 1.2f))
         {
             g.FillPath(fill, path);
             g.DrawPath(stroke, path);
         }
 
-        Look.DrawMark(g, new RectangleF(18 * scale, 22 * scale, 18 * scale, 18 * scale), live ? PointerMood.Listening : PointerMood.Offline, 1.3f * scale);
+        using (var dot = new SolidBrush(live && micOn ? Color.FromArgb(48, 209, 88) : Color.FromArgb(255, 159, 10)))
+            g.FillEllipse(dot, 20 * scale, Height / 2f - 4.5f * scale, 9 * scale, 9 * scale);
 
-        using (var dot = new SolidBrush(live && micOn ? Color.FromArgb(80, 220, 140) : Color.FromArgb(255, 176, 72)))
-            g.FillEllipse(dot, 44 * scale, Height / 2f - 4 * scale, 8 * scale, 8 * scale);
-
-        using var font = new Font("Segoe UI", 13f * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var font = new Font("Segoe UI Semibold", 13f * scale, FontStyle.Bold, GraphicsUnit.Pixel);
         using var text = new SolidBrush(Color.White);
-        var label = status.Length > 28 ? status[..28] + "…" : status;
-        g.DrawString(label, font, text, 58 * scale, Height / 2f - 9 * scale);
+        var label = DisplayLabel();
+        var textTop = (Height - font.GetHeight(g)) / 2f;
+        g.DrawString(label, font, text, 38 * scale, textTop);
 
-        DrawIconButton(g, 0, micOn ? Look.Blue : Color.FromArgb(40, 255, 255, 255), micOn ? "mic" : "mute");
-        DrawIconButton(g, 1, Color.FromArgb(40, 255, 255, 255), "type");
+        DrawRoundButton(g, 0, micOn ? Look.Blue : Color.FromArgb(36, 255, 255, 255), true);
+        DrawRoundButton(g, 1, Color.FromArgb(36, 255, 255, 255), false);
         DrawStop(g);
 
         Native.Present(this, bitmap);
     }
 
-    void DrawIconButton(Graphics g, int index, Color fill, string kind)
+    void DrawRoundButton(Graphics g, int index, Color fill, bool mic)
     {
         var rect = ButtonRect(index);
-        if (hover == index) fill = Color.FromArgb(Math.Min(255, fill.A + 30), fill);
+        if (hover == index) fill = Color.FromArgb(Math.Min(255, fill.A + 28), fill.R, fill.G, fill.B);
+        if (pressed == index) fill = Color.FromArgb(Math.Min(255, fill.A + 18), fill.R, fill.G, fill.B);
         using var brush = new SolidBrush(fill);
         g.FillEllipse(brush, rect);
-        using var pen = new Pen(Color.White, 1.6f * scale) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-        var cx = rect.X + rect.Width / 2;
-        var cy = rect.Y + rect.Height / 2;
-        if (kind == "type")
-        {
-            g.DrawRectangle(pen, cx - 8 * scale, cy - 5 * scale, 16 * scale, 10 * scale);
-            g.DrawLine(pen, cx - 5 * scale, cy + 1 * scale, cx + 5 * scale, cy + 1 * scale);
-        }
-        else
-        {
-            g.DrawArc(pen, cx - 4 * scale, cy - 7 * scale, 8 * scale, 10 * scale, 200, 140);
-            g.DrawLine(pen, cx, cy + 3 * scale, cx, cy + 7 * scale);
-            g.DrawLine(pen, cx - 4 * scale, cy + 7 * scale, cx + 4 * scale, cy + 7 * scale);
-            if (kind == "mute") g.DrawLine(pen, cx - 7 * scale, cy - 7 * scale, cx + 7 * scale, cy + 7 * scale);
-        }
+        var icon = RectangleF.Inflate(rect, -7.5f * scale, -7.5f * scale);
+        if (mic) Look.DrawMic(g, icon, micOn ? Color.White : Color.FromArgb(190, 255, 255, 255), !micOn);
+        else Look.DrawKeyboard(g, icon, Color.White);
     }
 
     void DrawStop(Graphics g)
     {
         var rect = ButtonRect(2);
-        var fill = onCall ? Color.FromArgb(hover == 2 ? 230 : 210, 220, 64, 64) : Color.FromArgb(hover == 2 ? 255 : 230, Look.Blue);
+        var fill = onCall ? Color.FromArgb(hover == 2 ? 240 : 220, 255, 69, 58) : Color.FromArgb(hover == 2 ? 255 : 235, Look.Blue);
         using var path = Look.Capsule(rect);
         using var brush = new SolidBrush(fill);
         g.FillPath(brush, path);
-        using var font = new Font("Segoe UI", 12.5f * scale, FontStyle.Bold, GraphicsUnit.Pixel);
+        using var font = new Font("Segoe UI Semibold", 12.5f * scale, FontStyle.Bold, GraphicsUnit.Pixel);
         using var text = new SolidBrush(Color.White);
         var label = onCall ? "Stop" : "Start";
         var size = g.MeasureString(label, font);

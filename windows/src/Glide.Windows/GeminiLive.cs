@@ -1,6 +1,7 @@
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Channels;
 
 namespace Glide.Windows;
 
@@ -18,6 +19,8 @@ sealed class ModelReply
     public required Dictionary<string, object?> Body { get; init; }
     public byte[]? Screenshot { get; init; }
 }
+
+enum SocketFailureKind { InvalidKey, Billing, RateLimited, Unavailable, Timeout, Network, Unknown }
 
 abstract record SocketEvent
 {
@@ -40,11 +43,53 @@ sealed class GeminiLive : IDisposable
     const string Endpoint = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
     readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    readonly SemaphoreSlim sendLock = new(1, 1);
+    readonly Channel<byte[]> audioQueue = Channel.CreateUnbounded<byte[]>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = false });
     ClientWebSocket? socket;
     CancellationTokenSource? listenCancel;
+    Task? audioPump;
     public bool Ready { get; private set; }
     public bool InputHeld { get; set; }
     public event Action<SocketEvent>? Event;
+
+    public static SocketFailureKind Classify(string raw)
+    {
+        var text = raw.ToLowerInvariant();
+        if (System.Text.RegularExpressions.Regex.IsMatch(text, "api[ _]key not valid|invalid api key|api_key_invalid|api key expired|api key not found|unauthenticated|invalid authentication|unregistered callers"))
+            return SocketFailureKind.InvalidKey;
+        if (System.Text.RegularExpressions.Regex.IsMatch(text, "rate limit|too many requests|per minute|requests per"))
+            return SocketFailureKind.RateLimited;
+        if (System.Text.RegularExpressions.Regex.IsMatch(text, "quota|resource[ _]exhausted|billing|credits|prepayment|free[ _-]?tier|paid[ _-]?tier|429"))
+            return SocketFailureKind.Billing;
+        if (System.Text.RegularExpressions.Regex.IsMatch(text, "unavailable|internal error|try again later|deadline|503|500"))
+            return SocketFailureKind.Unavailable;
+        return SocketFailureKind.Unknown;
+    }
+
+    public static Dictionary<string, object?> ReplyJson(ModelReply reply)
+    {
+        var json = new Dictionary<string, object?>
+        {
+            ["id"] = reply.Id,
+            ["name"] = reply.Name,
+            ["response"] = reply.Body,
+        };
+        if (reply.Screenshot != null)
+        {
+            json["parts"] = new object[]
+            {
+                new Dictionary<string, object?>
+                {
+                    ["inlineData"] = new Dictionary<string, object?>
+                    {
+                        ["mimeType"] = "image/jpeg",
+                        ["data"] = Convert.ToBase64String(reply.Screenshot),
+                    },
+                },
+            };
+        }
+        return json;
+    }
 
     public static async Task<string?> CheckKey(string key)
     {
@@ -80,6 +125,7 @@ sealed class GeminiLive : IDisposable
         var uri = new Uri($"{Endpoint}?key={Uri.EscapeDataString(apiKey)}");
         await socket.ConnectAsync(uri, listenCancel.Token);
         _ = Listen(listenCancel.Token);
+        audioPump = Task.Run(() => PumpAudio(listenCancel.Token));
         await Send(Setup(speaks, tools, resume));
         _ = Task.Run(async () =>
         {
@@ -88,7 +134,7 @@ sealed class GeminiLive : IDisposable
         });
     }
 
-    static object Setup(bool speaks, object tools, string? resume)
+    public static Dictionary<string, object?> Setup(bool speaks, object tools, string? resume)
     {
         var generation = new Dictionary<string, object?>
         {
@@ -97,33 +143,63 @@ sealed class GeminiLive : IDisposable
         };
         if (speaks)
         {
-            generation["speechConfig"] = new { voiceConfig = new { prebuiltVoiceConfig = new { voiceName = "Charon" } } };
+            generation["speechConfig"] = new Dictionary<string, object?>
+            {
+                ["voiceConfig"] = new Dictionary<string, object?>
+                {
+                    ["prebuiltVoiceConfig"] = new Dictionary<string, object?> { ["voiceName"] = Preferences.Voice.Id() },
+                },
+            };
         }
         var setup = new Dictionary<string, object?>
         {
             ["model"] = "models/" + Model,
             ["generationConfig"] = generation,
-            ["systemInstruction"] = new { parts = new[] { new { text = SessionPrompt.Text } } },
-            ["tools"] = tools,
-            ["realtimeInputConfig"] = new
+            ["systemInstruction"] = new Dictionary<string, object?>
             {
-                automaticActivityDetection = new
+                ["parts"] = new object[] { new Dictionary<string, object?> { ["text"] = SessionPrompt.Text } },
+            },
+            ["tools"] = tools,
+            ["realtimeInputConfig"] = new Dictionary<string, object?>
+            {
+                ["automaticActivityDetection"] = new Dictionary<string, object?>
                 {
-                    disabled = false,
-                    startOfSpeechSensitivity = "START_SENSITIVITY_LOW",
-                    endOfSpeechSensitivity = "END_SENSITIVITY_HIGH",
-                    silenceDurationMs = 500,
+                    ["disabled"] = false,
+                    ["startOfSpeechSensitivity"] = "START_SENSITIVITY_HIGH",
+                    ["endOfSpeechSensitivity"] = "END_SENSITIVITY_LOW",
+                    ["silenceDurationMs"] = 700,
                 },
             },
-            ["inputAudioTranscription"] = new { },
-            ["sessionResumption"] = resume == null ? new { } : new { handle = resume },
-            ["contextWindowCompression"] = new { triggerTokens = "25000", slidingWindow = new { targetTokens = "12000" } },
+            ["inputAudioTranscription"] = new Dictionary<string, object?>(),
+            ["sessionResumption"] = resume == null ? new Dictionary<string, object?>() : new Dictionary<string, object?> { ["handle"] = resume },
+            ["contextWindowCompression"] = new Dictionary<string, object?>
+            {
+                ["triggerTokens"] = "25000",
+                ["slidingWindow"] = new Dictionary<string, object?> { ["targetTokens"] = "12000" },
+            },
         };
-        if (speaks) setup["outputAudioTranscription"] = new { };
-        return new { setup };
+        if (speaks) setup["outputAudioTranscription"] = new Dictionary<string, object?>();
+        return new Dictionary<string, object?> { ["setup"] = setup };
     }
 
-    public Task SendAudio(byte[] pcm) => SendLive(new { audio = new { mimeType = "audio/pcm;rate=16000", data = Convert.ToBase64String(pcm) } });
+    public void SendAudio(byte[] pcm)
+    {
+        if (pcm.Length == 0) return;
+        audioQueue.Writer.TryWrite(pcm);
+    }
+
+    async Task PumpAudio(CancellationToken cancel)
+    {
+        try
+        {
+            await foreach (var pcm in audioQueue.Reader.ReadAllAsync(cancel))
+            {
+                if (!Ready || InputHeld) continue;
+                await Send(new { realtimeInput = new { audio = new { mimeType = "audio/pcm;rate=16000", data = Convert.ToBase64String(pcm) } } });
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
     public Task EndAudio() => SendLive(new { audioStreamEnd = true });
     public Task SendFrame(byte[] jpeg) => SendLive(new { video = new { mimeType = "image/jpeg", data = Convert.ToBase64String(jpeg) } });
     public Task SendText(string text) => SendLive(new { text });
@@ -131,20 +207,7 @@ sealed class GeminiLive : IDisposable
     public Task SendReplies(IEnumerable<ModelReply> replies)
     {
         if (!Ready) return Task.CompletedTask;
-        var responses = replies.Select(reply =>
-        {
-            var json = new Dictionary<string, object?>
-            {
-                ["id"] = reply.Id,
-                ["name"] = reply.Name,
-                ["response"] = reply.Body,
-            };
-            if (reply.Screenshot != null)
-            {
-                json["parts"] = new[] { new { inlineData = new { mimeType = "image/jpeg", data = Convert.ToBase64String(reply.Screenshot) } } };
-            }
-            return json;
-        });
+        var responses = replies.Select(ReplyJson);
         return Send(new { toolResponse = new { functionResponses = responses } });
     }
 
@@ -155,8 +218,19 @@ sealed class GeminiLive : IDisposable
         if (socket?.State != WebSocketState.Open) return;
         var json = JsonSerializer.Serialize(message);
         var bytes = Encoding.UTF8.GetBytes(json);
-        await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+        await sendLock.WaitAsync();
+        try
+        {
+            if (socket?.State == WebSocketState.Open)
+                await socket.SendAsync(bytes, WebSocketMessageType.Text, true, CancellationToken.None);
+        }
+        finally
+        {
+            sendLock.Release();
+        }
     }
+
+    public void Close() => DisposeSocket();
 
     async Task Listen(CancellationToken cancel)
     {
@@ -169,7 +243,9 @@ sealed class GeminiLive : IDisposable
                 var result = await socket.ReceiveAsync(buffer, cancel);
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
-                    Event?.Invoke(new SocketEvent.Closed(socket.CloseStatusDescription ?? "Gemini closed the session.", false));
+                    var reason = socket.CloseStatusDescription ?? "Gemini closed the session.";
+                    var kind = Classify(reason);
+                    Event?.Invoke(new SocketEvent.Closed(reason, kind is SocketFailureKind.InvalidKey or SocketFailureKind.Billing));
                     return;
                 }
                 message.Write(buffer, 0, result.Count);
@@ -254,11 +330,13 @@ sealed class GeminiLive : IDisposable
         listenCancel?.Cancel();
         try { socket?.Dispose(); } catch { }
         socket = null;
+        while (audioQueue.Reader.TryRead(out _)) { }
     }
 
     public void Dispose()
     {
         DisposeSocket();
+        sendLock.Dispose();
         http.Dispose();
     }
 }

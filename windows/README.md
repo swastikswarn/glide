@@ -4,15 +4,27 @@ This is the Windows build of Glide.
 
 Glide listens, looks at the screen, and clicks, types, and opens apps with your own Gemini key.
 
-## Build on Windows
+## Install
+
+Run `GlideSetup.exe`. That file is the installer package. It installs Glide into `C:\Program Files\Glide` and adds a Start menu shortcut.
+
+To remove Glide later, use **Uninstall Glide** in the Start menu, or Windows Settings > Apps.
+
+## Build the installer on Windows
 
 You need the .NET 8 SDK.
 
 ```powershell
-dotnet publish windows\src\Glide.Windows\Glide.Windows.csproj -c Release -r win-x64 --self-contained true -o windows\dist
+powershell -File windows\build_installer.ps1
 ```
 
-Then copy the whole `windows\dist` folder to the Windows PC and run `Glide.exe` or `Start Glide.bat`. Do not copy `Glide.exe` by itself. `Glide.exe` does not open on a Mac.
+That writes `windows\GlideSetup.exe`. Run that installer package to put Glide in Program Files. Do not copy `Glide.exe` by itself.
+
+## Tests
+
+```powershell
+dotnet test windows\tests\Glide.Windows.Tests\Glide.Windows.Tests.csproj -c Release
+```
 
 ## First launch
 
@@ -20,6 +32,6 @@ Then copy the whole `windows\dist` folder to the Windows PC and run `Glide.exe` 
 2. Allow the microphone if Windows asks.
 3. When the bar says Listening, speak.
 
-`Ctrl+Shift+Space` opens the text box. Esc stops the current task.
+`Ctrl+Shift+Space` opens the text box. Esc stops the current task. After you press Stop, say “Hey Glide” to start again.
 
-The API key is stored with Windows DPAPI for the current user.
+The API key is stored with Windows DPAPI for the current user. Wake-word recognition stays on this PC.

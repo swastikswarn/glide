@@ -12,8 +12,10 @@ static class Look
     public static readonly Color Blue = Color.FromArgb(61, 143, 255);
     public static readonly Color Violet = Color.FromArgb(125, 92, 255);
     public static readonly Color Ink = Color.FromArgb(18, 18, 26);
-    public static readonly Color Panel = Color.FromArgb(22, 22, 32);
+    public static readonly Color Panel = Color.FromArgb(28, 28, 36);
     public static readonly Color Muted = Color.FromArgb(176, 180, 196);
+    public static readonly Color Window = Color.FromArgb(32, 32, 38);
+    public static readonly Color Field = Color.FromArgb(44, 44, 52);
 
     public static Color[] MoodColors(PointerMood mood) => mood switch
     {
@@ -93,6 +95,49 @@ static class Look
         g.Clear(Color.Transparent);
         DrawMark(g, new RectangleF(1.5f, 1.5f, size - 4f, size - 4f), mood, Math.Max(1.4f, size / 16f));
         return bitmap;
+    }
+
+    public static void DrawMic(Graphics g, RectangleF rect, Color color, bool muted) =>
+        DrawSymbol(g, rect, color, muted ? "\uF781" : "\uE720");
+
+    public static void DrawKeyboard(Graphics g, RectangleF rect, Color color) =>
+        DrawSymbol(g, rect, color, "\uE765");
+
+    static void DrawSymbol(Graphics g, RectangleF rect, Color color, string glyph)
+    {
+        var family = SymbolFamily();
+        using var font = new Font(family, Math.Max(11f, rect.Height * 0.92f), FontStyle.Regular, GraphicsUnit.Pixel);
+        using var brush = new SolidBrush(color);
+        using var format = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+        var previous = g.TextRenderingHint;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+        g.DrawString(glyph, font, brush, rect, format);
+        g.TextRenderingHint = previous;
+    }
+
+    static string SymbolFamily()
+    {
+        foreach (var name in new[] { "Segoe Fluent Icons", "Segoe MDL2 Assets" })
+        {
+            try
+            {
+                using var family = new FontFamily(name);
+                return family.Name;
+            }
+            catch
+            {
+                // Try the next installed icon font.
+            }
+        }
+        return FontFamily.GenericSansSerif.Name;
+    }
+
+    public static void DrawLock(Graphics g, RectangleF rect, Color color)
+    {
+        using var pen = new Pen(color, 1.4f);
+        using var fill = new SolidBrush(color);
+        g.DrawArc(pen, rect.X + 2, rect.Y, rect.Width - 4, rect.Height * 0.7f, 200, 140);
+        g.FillRectangle(fill, rect.X + 1, rect.Y + rect.Height * 0.42f, rect.Width - 2, rect.Height * 0.52f);
     }
 
     static float Distance(PointF a, PointF b)

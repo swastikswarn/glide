@@ -3,8 +3,10 @@ namespace Glide.Windows;
 struct LoudnessMeter
 {
     public float Level { get; private set; }
-    float floor = 0.005f;
+    public float NoiseFloor { get; private set; } = 0.004f;
+    float prev;
     double voicedFor;
+    double hangover;
     public bool HeardSound { get; private set; }
     public bool HeardSpeech { get; private set; }
 
@@ -14,18 +16,103 @@ struct LoudnessMeter
     {
         var samples = pcm.Length / 2;
         if (samples == 0) return;
+
         double energy = 0;
+        var peak = 0f;
+        var crossings = 0;
+        var last = prev;
         for (var i = 0; i < samples; i++)
         {
             var sample = BitConverter.ToInt16(pcm, i * 2) / 32768f;
             energy += sample * sample;
+            peak = Math.Max(peak, Math.Abs(sample));
+            if (last != 0 && Math.Sign(sample) != Math.Sign(last) && Math.Abs(sample) > 0.002f) crossings++;
+            last = sample;
         }
+        prev = last;
+
         var seconds = samples / 16000.0;
         Level = (float)Math.Sqrt(energy / samples);
-        HeardSound = Level > Math.Max(0.0025f, floor * 2);
-        voicedFor = Level > Math.Max(0.008f, floor * 3) ? voicedFor + seconds : 0;
-        HeardSpeech = voicedFor >= 0.15;
-        floor = Level < floor ? Level : floor + (Level - floor) * (float)Math.Min(1, seconds * 0.1);
+        var zcr = crossings / (float)samples;
+        var crest = Level > 0.0001f ? peak / Level : 0;
+        var click = crest > 12 && seconds <= 0.05;
+        var hiss = zcr > 0.45f;
+        var floor = Math.Max(NoiseFloor, 0.0012f);
+        var snr = Level / floor;
+        var loudEnough = Level > 0.0065f;
+        var aboveNoise = snr >= 2.4f && Level > floor + 0.0035f;
+        var speakingNow = !click && !hiss && loudEnough && aboveNoise;
+
+        if (speakingNow)
+        {
+            voicedFor += seconds;
+            hangover = 0.35;
+        }
+        else
+        {
+            hangover = Math.Max(0, hangover - seconds);
+            if (hangover <= 0) voicedFor = 0;
+        }
+
+        HeardSound = speakingNow || hangover > 0;
+        HeardSpeech = speakingNow && voicedFor >= 0.08;
+
+        if (!speakingNow)
+        {
+            var rate = Level < NoiseFloor ? 0.35f : 0.04f;
+            NoiseFloor += (Level - NoiseFloor) * (float)Math.Min(1, seconds / rate);
+            NoiseFloor = Math.Clamp(NoiseFloor, 0.0008f, 0.08f);
+        }
+        else
+        {
+            NoiseFloor = Math.Min(NoiseFloor, Math.Max(0.0012f, Level * 0.35f));
+        }
+    }
+}
+
+sealed class MicConditioner
+{
+    float hpX, hpY;
+    float gain = 2.2f;
+
+    public byte[] Process(byte[] pcm, bool hush)
+    {
+        if (hush) return new byte[pcm.Length];
+        var samples = pcm.Length / 2;
+        if (samples == 0) return pcm;
+
+        var filtered = new float[samples];
+        double energy = 0;
+        for (var i = 0; i < samples; i++)
+        {
+            var sample = BitConverter.ToInt16(pcm, i * 2) / 32768f;
+            var high = sample - hpX + 0.95f * hpY;
+            hpX = sample;
+            hpY = high;
+            filtered[i] = high;
+            energy += high * high;
+        }
+
+        var rms = (float)Math.Sqrt(energy / samples);
+        if (rms > 0.012f)
+        {
+            var target = Math.Clamp(0.11f / rms, 0.9f, 6.5f);
+            gain += (target - gain) * 0.18f;
+        }
+        else
+        {
+            gain += (1.3f - gain) * 0.05f;
+        }
+
+        var output = new byte[pcm.Length];
+        for (var i = 0; i < samples; i++)
+        {
+            var boosted = Math.Clamp(filtered[i] * gain, -0.95f, 0.95f);
+            var value = (short)Math.Round(boosted * 32767);
+            output[i * 2] = (byte)(value & 0xFF);
+            output[i * 2 + 1] = (byte)((value >> 8) & 0xFF);
+        }
+        return output;
     }
 }
 

@@ -12,10 +12,8 @@ static class Program
         Application.ThreadException += (_, args) => ShowCrash(args.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
-            CursorSkin.Restore();
             if (args.ExceptionObject is Exception error) ShowCrash(error);
         };
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => CursorSkin.Restore();
 
         try
         {
@@ -32,15 +30,10 @@ static class Program
         {
             ShowCrash(error);
         }
-        finally
-        {
-            CursorSkin.Restore();
-        }
     }
 
     static void ShowCrash(Exception error)
     {
-        CursorSkin.Restore();
         try
         {
             var path = Path.Combine(Path.GetTempPath(), "Glide-startup.log");
@@ -61,10 +54,10 @@ sealed class AppHost : ApplicationContext
     readonly CursorOverlay cursor = new();
     readonly NotifyIcon tray = new();
     readonly KeyboardHook hook = new();
+    StatusForm? menu;
 
     public AppHost()
     {
-        CursorSkin.Apply();
         InputDriver.BeforePointer = point =>
         {
             if (!hud.IsHandleCreated) return;
@@ -79,14 +72,17 @@ sealed class AppHost : ApplicationContext
         tray.ContextMenuStrip.Items.Add("Show Glide", null, (_, _) => hud.Show());
         tray.ContextMenuStrip.Items.Add("Change API key", null, (_, _) => AskForKey());
         tray.ContextMenuStrip.Items.Add("Quit", null, (_, _) => ExitThread());
-        tray.DoubleClick += (_, _) => hud.Show();
+        tray.MouseUp += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left) ToggleMenu();
+        };
 
         hud.MicClicked += () => session.ToggleMic();
         hud.TypeClicked += OpenTyper;
         hud.StopClicked += () =>
         {
-            if (session.OnCall) session.Stop();
-            else _ = session.Start();
+            if (session.OnCall) session.HangUp();
+            else Begin();
         };
         session.Status += (text, live) =>
         {
@@ -102,10 +98,24 @@ sealed class AppHost : ApplicationContext
             if (!cursor.IsHandleCreated) return;
             cursor.BeginInvoke(() => cursor.SetMood(session.Mood, session.Level));
         };
+        session.Caption += text =>
+        {
+            if (cursor.IsHandleCreated) cursor.BeginInvoke(() => cursor.ShowCaption(text));
+            if (hud.IsHandleCreated) hud.BeginInvoke(() => hud.SetStatus(text, session.Phase == SessionPhase.Live, !session.MicMuted, session.OnCall));
+        };
+        session.CaptionCleared += () =>
+        {
+            if (!cursor.IsHandleCreated) return;
+            cursor.BeginInvoke(() => cursor.HideCaption());
+        };
         session.Failed += message =>
         {
             if (!hud.IsHandleCreated) return;
-            hud.BeginInvoke(() => MessageBox.Show(message, "Glide"));
+            hud.BeginInvoke(() =>
+            {
+                if (message.Contains("key", StringComparison.OrdinalIgnoreCase)) AskForKey(message);
+                else MessageBox.Show(message, "Glide");
+            });
         };
 
         try
@@ -121,23 +131,64 @@ sealed class AppHost : ApplicationContext
 
         hud.Show();
         cursor.ShowPointer();
-        hud.SetStatus(Preferences.ApiKey == null ? "Add a key" : "Connecting…", false, false, false);
-        if (Preferences.ApiKey == null) AskForKey();
-        else _ = session.Start();
+        Begin();
+    }
+
+    void Begin()
+    {
+        if (Preferences.ApiKey == null)
+        {
+            hud.SetStatus("Add a key", false, false, false);
+            AskForKey();
+            return;
+        }
+        if (!PermissionsForm.MicrophoneAllowed())
+        {
+            hud.SetStatus("Allow the mic", false, false, false);
+            AskForMic();
+            return;
+        }
+        hud.SetStatus("Connecting…", false, false, false);
+        _ = session.Start();
     }
 
     void AskForKey(string? error = null)
     {
         var form = new SetupForm(error);
-        form.Saved += key => { _ = session.Start(); };
+        form.Saved += _ => Begin();
+        form.ShowDialog();
+    }
+
+    void AskForMic()
+    {
+        var form = new PermissionsForm();
+        form.Granted += () =>
+        {
+            form.Close();
+            Begin();
+        };
         form.ShowDialog();
     }
 
     void OpenTyper()
     {
-        var form = new TypeForm();
+        var form = new TypeForm(session);
         form.Submitted += text => _ = session.Submit(text);
+        form.ConnectClicked += Begin;
+        form.MicClicked += () => session.ToggleMic();
         form.Show();
+    }
+
+    void ToggleMenu()
+    {
+        if (menu is { IsDisposed: false, Visible: true })
+        {
+            menu.Close();
+            menu = null;
+            return;
+        }
+        menu = new StatusForm(session, () => AskForKey(), Begin, OpenTyper, ExitThread);
+        menu.Show();
     }
 
     static Icon LoadIcon()
@@ -161,7 +212,7 @@ sealed class AppHost : ApplicationContext
         session.Dispose();
         cursor.Close();
         hud.Close();
-        CursorSkin.Restore();
+        menu?.Close();
         base.ExitThreadCore();
     }
 }
@@ -173,6 +224,8 @@ sealed class KeyboardHook : IDisposable
     delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
     readonly HookProc proc;
     IntPtr hook;
+    bool control;
+    bool shift;
 
     public KeyboardHook() => proc = Callback;
 
@@ -183,11 +236,23 @@ sealed class KeyboardHook : IDisposable
 
     IntPtr Callback(int code, IntPtr wParam, IntPtr lParam)
     {
-        if (code >= 0 && wParam == 0x0100)
+        if (code >= 0)
         {
             var vk = Marshal.ReadInt32(lParam);
-            if (vk == (int)Keys.Escape) EscapePressed?.Invoke();
-            if (vk == (int)Keys.Space && Control.ModifierKeys == (Keys.Control | Keys.Shift)) TypePressed?.Invoke();
+            var down = wParam == 0x0100 || wParam == 0x0104;
+            var up = wParam == 0x0101 || wParam == 0x0105;
+            if (vk is 0x11 or 0xA2 or 0xA3)
+            {
+                if (down) control = true;
+                if (up) control = false;
+            }
+            if (vk is 0x10 or 0xA0 or 0xA1)
+            {
+                if (down) shift = true;
+                if (up) shift = false;
+            }
+            if (down && vk == (int)Keys.Escape) EscapePressed?.Invoke();
+            if (down && vk == (int)Keys.Space && control && shift) TypePressed?.Invoke();
         }
         return CallNextHookEx(hook, code, wParam, lParam);
     }
@@ -197,8 +262,8 @@ sealed class KeyboardHook : IDisposable
         if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SetWindowsHookEx(int idHook, HookProc lpfn, IntPtr hMod, uint threadId);
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr hhk);
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr GetModuleHandle(string? name);
+    [DllImport("user32.dll")] static extern IntPtr SetWindowsHookEx(int idHook, HookProc lpfn, IntPtr hMod, uint threadId);
+    [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [DllImport("kernel32.dll")] static extern IntPtr GetModuleHandle(string? name);
 }

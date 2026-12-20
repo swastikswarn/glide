@@ -4,6 +4,36 @@ using System.Text.Json;
 
 namespace Glide.Windows;
 
+enum SpokenVoice
+{
+    Charon, Orus, Puck, Kore, Aoede, Zephyr,
+}
+
+static class SpokenVoiceInfo
+{
+    public static string Id(this SpokenVoice voice) => voice.ToString();
+
+    public static string Title(this SpokenVoice voice) => voice switch
+    {
+        SpokenVoice.Orus => "Stone",
+        SpokenVoice.Puck => "Joy",
+        SpokenVoice.Kore => "Atlas",
+        SpokenVoice.Aoede => "Melody",
+        SpokenVoice.Zephyr => "Sunny",
+        _ => "Sage",
+    };
+
+    public static string Character(this SpokenVoice voice) => voice switch
+    {
+        SpokenVoice.Orus => "Calm",
+        SpokenVoice.Puck => "Happy",
+        SpokenVoice.Kore => "Strong",
+        SpokenVoice.Aoede => "Light",
+        SpokenVoice.Zephyr => "Bright",
+        _ => "Smart",
+    };
+}
+
 static class Preferences
 {
     static readonly string Folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Glide");
@@ -40,6 +70,28 @@ static class Preferences
         }
     }
 
+    public static bool ListensForName
+    {
+        get => Load().ListensForName;
+        set
+        {
+            var settings = Load();
+            settings.ListensForName = value;
+            Save(settings);
+        }
+    }
+
+    public static SpokenVoice Voice
+    {
+        get => Enum.TryParse<SpokenVoice>(Load().Voice, out var voice) ? voice : SpokenVoice.Charon;
+        set
+        {
+            var settings = Load();
+            settings.Voice = value.ToString();
+            Save(settings);
+        }
+    }
+
     public static void SaveApiKey(string key)
     {
         Directory.CreateDirectory(Folder);
@@ -69,5 +121,7 @@ static class Preferences
     sealed class Settings
     {
         public bool SpeaksReplies { get; set; } = true;
+        public bool ListensForName { get; set; } = true;
+        public string Voice { get; set; } = nameof(SpokenVoice.Charon);
     }
 }

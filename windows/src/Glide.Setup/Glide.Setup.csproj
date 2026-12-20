@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Glide.Windows\Assets\glide.ico</ApplicationIcon>
+    <AssemblyName>GlideSetup</AssemblyName>
+    <RootNamespace>Glide.Setup</RootNamespace>
+    <Version>0.5.0</Version>
+    <Product>Glide Setup</Product>
+    <AssemblyTitle>Glide installer package</AssemblyTitle>
+    <Description>Glide installer package for Windows</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\payload\GlidePayload.zip" LogicalName="GlidePayload.zip" />
+    <EmbeddedResource Include="..\Glide.Windows\Assets\icon.png" LogicalName="icon.png" />
+    <EmbeddedResource Include="..\Glide.Windows\Assets\glide.ico" LogicalName="glide.ico" />
+  </ItemGroup>
+</Project>
