@@ -1,52 +1,110 @@
-# Glide
+<p align="center">
+  <img src="docs/assets/icon.png" width="96" alt="Glide app icon">
+</p>
 
-Glide is an open-source macOS voice agent. You talk or type, it sees the screen, and it clicks, types, scrolls, and opens apps through the Gemini Live API (`gemini-4-live`) with your own key.
+<h1 align="center">Glide</h1>
 
-Landing page: [swastikswarn.github.io/glide](https://swastikswarn.github.io/glide/)
+<p align="center">
+  Say it. Glide does it.<br>
+  An open-source voice agent for Mac.
+</p>
 
-Download: [Glide.dmg](https://github.com/swastikswarn/glide/releases/latest)
+<p align="center">
+  <a href="https://swastikswarn.github.io/glide/">Landing page</a>
+  ·
+  <a href="https://github.com/swastikswarn/glide/releases/latest">Download Glide.dmg</a>
+  ·
+  <a href="https://github.com/swastikswarn/glide/releases">Releases</a>
+</p>
 
-## What works
+Glide listens, looks at your screen, and carries out the request. It can open apps, click, type, scroll, drag, and use shortcuts. You bring your own Gemini API key. There is no Glide subscription.
 
-- Talk or type a request
-- Open apps such as Terminal, Chrome, and Safari
-- Click, type, scroll, drag, and use shortcuts
-- A pointer overlay that follows the action
-- Esc or moving the mouse stops the current task
-- API key stored in the Keychain
+## What you can ask
+
+- “Open Safari.”
+- “What is on my screen?”
+- “Click the search field and type this.”
+- Or press `⌥⇧Space` and type the request instead.
+
+While Glide is working, a pointer follows the action. Press Esc, or move the mouse, to stop the current task.
+
+## Requirements
+
+- macOS 14 or later
+- A [Gemini API key](https://aistudio.google.com/apikey)
+- Microphone, Accessibility, and Screen Recording permission
 
 ## Install
 
-1. Download [Glide.dmg](https://github.com/swastikswarn/glide/releases/latest) or from the [landing page](https://swastikswarn.github.io/glide/).
-2. Open the disk image and drag Glide into Applications.
-3. Launch Glide from Applications.
+1. Download [Glide.dmg](https://github.com/swastikswarn/glide/releases/latest).
+2. Open the disk image and drag **Glide** into **Applications**.
+3. Launch Glide from Applications. It lives in the menu bar.
 
-On first launch Glide asks for a Gemini API key, then Microphone, Accessibility, and Screen Recording. After granting Screen Recording, quit and reopen Glide.
+The disk image is signed and notarized.
 
-If System Settings already shows those switches on, but Glide still asks and cannot hear, see, or click, macOS is holding an approval for an older signed copy. Use Repair stuck permissions in the Glide window, then allow the three permissions again.
+## First launch
 
-`⌥⇧Space` opens the text box. The menu bar icon opens the panel.
+1. Paste your Gemini API key and press Continue. Glide stores the key in your Keychain.
+2. Allow Microphone, Accessibility, and Screen Recording.
+3. After you turn on Screen Recording, quit and reopen Glide.
+4. When the bar says **Listening**, say what you want.
 
-## Build and run
+If a permission switch is already on, but Glide still cannot hear, see, or control the Mac, macOS is holding an approval for an older copy. In the Glide permissions window, choose **Repair stuck permissions**, then allow the three permissions again.
+
+## Everyday use
+
+| Action | How |
+| --- | --- |
+| Talk | Wait until the bar says Listening, then speak |
+| Type a request | `⌥⇧Space` |
+| Mute or unmute | Mic button on the listening bar |
+| Stop the current task | Esc, or move the mouse |
+| Open settings | Menu bar icon |
+| Wake Glide by name | Say “Hey Glide” while it is disconnected |
+| Quit | Menu bar panel, then Quit |
+
+Speech recognition for “Hey Glide” stays on your Mac.
+
+## Privacy
+
+- Your Gemini key stays in the Keychain on this Mac.
+- Glide uses that key to reach the Gemini Live API (`gemini-4-live`).
+- Screen, microphone, and Accessibility access are used only so Glide can hear you, see the screen, and carry out the request.
+- Glide does not need a ChatGPT or Glide account.
+
+## Build from source
+
+You need Xcode command line tools and Swift 5.9 or later.
 
 ```bash
+git clone https://github.com/swastikswarn/glide.git
+cd glide
 chmod +x scripts/build_app.sh scripts/run_dev.sh scripts/build_dmg.sh
 ./scripts/run_dev.sh
 ```
 
-A drag-to-Applications disk image is written to `build/Glide.dmg`:
+To build a disk image:
 
 ```bash
 ./scripts/build_dmg.sh
 ```
 
-The setup guide is the static site in `docs/`. Preview it locally with:
+The image is written to `build/Glide.dmg`. Signing uses a Developer ID Application certificate when one is available.
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `Sources/Glide/` | The Mac app |
+| `Tests/` | Unit tests |
+| `scripts/` | Build, icon, and notarization scripts |
+| `docs/` | Landing page and download image |
+
+Preview the landing page locally:
 
 ```bash
 python3 -m http.server --directory docs 8080
 ```
-
-GitHub Pages serves `docs/` from this repository, including `docs/Glide.dmg`.
 
 ## Tests
 
