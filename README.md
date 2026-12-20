@@ -1,23 +1,30 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="96" alt="Glide app icon">
+  <img src="docs/assets/readme-hero.png" alt="Glide landing page: Say it. Glide does it.">
+</p>
+
+<p align="center">
+  <img src="docs/assets/icon.png" width="88" alt="Glide app icon">
 </p>
 
 <h1 align="center">Glide</h1>
 
 <p align="center">
-  Say it. Glide does it.<br>
+  <strong>Say it. Glide does it.</strong><br>
   An open-source voice agent for Mac.
 </p>
 
 <p align="center">
-  <a href="https://swastikswarn.github.io/glide/">Landing page</a>
-  ·
-  <a href="https://github.com/swastikswarn/glide/releases/latest">Download Glide.dmg</a>
-  ·
-  <a href="https://github.com/swastikswarn/glide/releases">Releases</a>
+  <a href="https://swastikswarn.github.io/glide/"><img src="https://img.shields.io/badge/Landing%20page-0b1224?style=for-the-badge" alt="Landing page"></a>
+  <a href="https://github.com/swastikswarn/glide/releases/latest"><img src="https://img.shields.io/badge/Download-Glide.dmg-3d8fff?style=for-the-badge" alt="Download Glide.dmg"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-7d5cff?style=for-the-badge" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-111827?style=for-the-badge" alt="macOS 14 or later">
 </p>
 
 Glide listens, looks at your screen, and carries out the request. It can open apps, click, type, scroll, drag, and use shortcuts. You bring your own Gemini API key. There is no Glide subscription.
+
+<p align="center">
+  <img src="docs/assets/hud.png" width="420" alt="Glide listening bar">
+</p>
 
 ## What you can ask
 
@@ -42,12 +49,29 @@ While Glide is working, a pointer follows the action. Press Esc, or move the mou
 
 The disk image is signed and notarized.
 
+<p align="center">
+  <img src="docs/assets/dmg.png" alt="Glide disk image with the app and Applications folder" width="720">
+</p>
+
 ## First launch
 
 1. Paste your Gemini API key and press Continue. Glide stores the key in your Keychain.
 2. Allow Microphone, Accessibility, and Screen Recording.
 3. After you turn on Screen Recording, quit and reopen Glide.
 4. When the bar says **Listening**, say what you want.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/meet-glide.png" alt="Meet Glide window asking for a Gemini API key" width="360"><br>
+      <sub>Paste your own Gemini key</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/permissions.png" alt="Glide permissions window" width="360"><br>
+      <sub>Allow the three Mac permissions</sub>
+    </td>
+  </tr>
+</table>
 
 If a permission switch is already on, but Glide still cannot hear, see, or control the Mac, macOS is holding an approval for an older copy. In the Glide permissions window, choose **Repair stuck permissions**, then allow the three permissions again.
 
@@ -115,3 +139,7 @@ swift test
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+<p align="center">
+  <sub>Space photographs on the landing page: Orion Nebula and Pillars of Creation, NASA, ESA, and the Hubble Heritage Team.</sub>
+</p>
