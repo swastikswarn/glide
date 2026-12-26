@@ -147,7 +147,8 @@ That writes `windows\GlideSetup.exe`, the Windows installer package.
 | --- | --- |
 | `Sources/Glide/` | The Mac app |
 | `windows/` | The Windows app and installer |
-| `docs/` | Landing page for Mac and Windows |
+| `docs/` | Built landing page for Mac and Windows |
+| `landing/` | Landing page source |
 | `Tests/` | Mac unit tests |
 | `windows/tests/` | Windows unit tests |
 | `scripts/` | Mac build, icon, and notarization scripts |
@@ -155,6 +156,17 @@ That writes `windows\GlideSetup.exe`, the Windows installer package.
 Preview the landing page locally:
 
 ```bash
+cd landing
+npm install
+npm run dev
+```
+
+Build the landing page into `docs/`:
+
+```bash
+cd landing
+npm install
+npm run build
 python3 -m http.server --directory docs 8080
 ```
 
@@ -168,7 +180,3 @@ dotnet test windows/tests/Glide.Windows.Tests/Glide.Windows.Tests.csproj -c Rele
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-<p align="center">
-  <sub>Space photographs on the landing page: Orion Nebula and Pillars of Creation, NASA, ESA, and the Hubble Heritage Team.</sub>
-</p>

@@ -4,11 +4,11 @@
   "description": "The best open-source alternative to Skydive for Mac and Windows. Say it. Glide does it.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#03050c",
-  "theme_color": "#03050c",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
   "icons": [
     {
-      "src": "assets/icon.png",
+      "src": "icon.png",
       "sizes": "512x512",
       "type": "image/png"
     }
